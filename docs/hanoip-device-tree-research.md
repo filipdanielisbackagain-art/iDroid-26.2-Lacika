@@ -24,7 +24,7 @@ that XNU supports this board or that any component is ready for XNU.
 | CPU ISA declaration | CPU nodes use `compatible = "arm,armv8"` | Confirmed |
 | CPU startup method | CPU nodes specify `enable-method = "psci"` | Confirmed |
 | Interrupt controller | A node declares `compatible = "arm,gic-v3"` | Confirmed |
-| Qualcomm power-domain controller | A node declares `compatible = "qcom,pdc-sdmmagpie"` | Confirmed |
+| Qualcomm PDC interrupt controller | A node declares `compatible = "qcom,pdc-sdmmagpie"` | Confirmed |
 | Generic timer | `compatible = "arm,armv8-timer"` | Confirmed |
 | Timer clock-frequency property | `0x0124f800` = 19,200,000 Hz | Confirmed |
 | Kernel command line in `/chosen` | `rcupdate.rcu_expedited=1 rcu_nocbs=0-7` | Confirmed |
@@ -34,7 +34,7 @@ reported. Do not silently substitute a Snapdragon marketing name or infer a
 different Qualcomm platform ID without corroborating Motorola/Qualcomm
 documentation.
 
-## Memory-node caveat
+## Memory-node caveat and reserved memory
 
 The decompiled main tree contains a `memory` node whose `reg` property is
 `<0x00 0x00 0x00 0x00>`. This is not a valid usable RAM range and must not be
@@ -44,8 +44,32 @@ mechanism, or represented in a different tree/overlay. The effective physical
 memory map remains **unknown** until the boot-time handoff and relevant
 reserved-memory information are traced.
 
-Properties such as `memory-region` on Qualcomm peripheral nodes refer to
-reserved regions and are not, by themselves, a complete physical RAM map.
+The `reserved-memory` node declares two address cells and two size cells
+(`#address-cells = <2>`, `#size-cells = <2>`) and an empty `ranges`
+property. The following entries were observed in the decompiled main tree:
+
+| Region | Base address | Size | Notes |
+|---|---:|---:|---|
+| `hyp_region` | `0x85700000` | 6 MiB | `removed-dma-pool`, `no-map` |
+| `xbl_aop_mem` | `0x85E00000` | 0x1FF000 bytes | `removed-dma-pool`, `no-map` |
+| `smem_region` | `0x86000000` | 2 MiB | `removed-dma-pool`, `no-map` |
+| `pil_modem_mem` | `0x8B000000` | 132 MiB | `removed-dma-pool`, `no-map` |
+| `pil_video_mem` | `0x93400000` | 5 MiB | `removed-dma-pool`, `no-map` |
+| `pil_adsp_mem` | `0x95700000` | 30 MiB | `removed-dma-pool`, `no-map` |
+
+These are reserved regions, not a complete physical RAM map and not memory
+that a new kernel may freely allocate. Other reserved entries exist; the
+table is a selection of examples, not an exhaustive inventory. The
+`memory-region` properties on Qualcomm peripheral nodes reference reserved
+regions and do not, by themselves, describe all installed RAM.
+
+## PSCI status
+
+The CPU nodes contain `enable-method = "psci"`, which indicates that CPU
+enablement is expected to use PSCI. The current grep output only found these
+CPU properties; it did **not** locate the top-level PSCI firmware node or
+establish its compatible string, method, or supported PSCI version. Those
+details remain unknown and must be inspected before designing CPU bring-up.
 
 ## Implications for platform bring-up research
 
@@ -54,8 +78,9 @@ reserved regions and are not, by themselves, a complete physical RAM map.
    for this exact device/firmware configuration.
 3. Trace the bootloader's final device-tree fixups, especially memory,
    reserved-memory, chosen, and firmware handoff data.
-4. Record the PSCI node's compatible string and method details, then research
-   the actual firmware interface before considering CPU bring-up.
+4. Locate the PSCI firmware node, record its compatible string and method
+   details, and research the actual firmware interface before considering
+   CPU bring-up.
 5. Document GICv3 distributor/redistributor regions, interrupt routing,
    timer PPI assignments, and address-cell translation carefully.
 6. Only after these facts are established should a platform-specific
