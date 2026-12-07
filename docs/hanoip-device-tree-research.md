@@ -23,6 +23,7 @@ that XNU supports this board or that any component is ready for XNU.
 | CPU nodes | Eight nodes with `device_type = "cpu"` | Confirmed |
 | CPU ISA declaration | CPU nodes use `compatible = "arm,armv8"` | Confirmed |
 | CPU startup method | CPU nodes specify `enable-method = "psci"` | Confirmed |
+| PSCI firmware interface | `compatible = "arm,psci-1.0"`, `method = "smc"` | Confirmed declaration |
 | Interrupt controller | A node declares `compatible = "arm,gic-v3"` | Confirmed |
 | Qualcomm PDC interrupt controller | A node declares `compatible = "qcom,pdc-sdmmagpie"` | Confirmed |
 | Generic timer | `compatible = "arm,armv8-timer"` | Confirmed |
@@ -65,11 +66,22 @@ regions and do not, by themselves, describe all installed RAM.
 
 ## PSCI status
 
-The CPU nodes contain `enable-method = "psci"`, which indicates that CPU
-enablement is expected to use PSCI. The current grep output only found these
-CPU properties; it did **not** locate the top-level PSCI firmware node or
-establish its compatible string, method, or supported PSCI version. Those
-details remain unknown and must be inspected before designing CPU bring-up.
+The main tree contains a top-level `psci` node:
+
+```dts
+psci {
+    compatible = "arm,psci-1.0";
+    method = "smc";
+};
+```
+
+This declares the PSCI 1.0 binding and specifies the SMC conduit: the
+non-secure OS requests PSCI services through Secure Monitor Calls. The CPU
+nodes also specify `enable-method = "psci"`. This is useful boot-chain
+evidence, but it does not prove which individual PSCI function IDs are
+implemented, that every call succeeds, or that XNU can safely use the
+interface on this device. Those details require authoritative firmware
+documentation or carefully controlled runtime testing.
 
 ## Implications for platform bring-up research
 
@@ -78,9 +90,8 @@ details remain unknown and must be inspected before designing CPU bring-up.
    for this exact device/firmware configuration.
 3. Trace the bootloader's final device-tree fixups, especially memory,
    reserved-memory, chosen, and firmware handoff data.
-4. Locate the PSCI firmware node, record its compatible string and method
-   details, and research the actual firmware interface before considering
-   CPU bring-up.
+4. Research the PSCI 1.0 SMC interface and determine the supported function
+   set and boot-time calling requirements before considering CPU bring-up.
 5. Document GICv3 distributor/redistributor regions, interrupt routing,
    timer PPI assignments, and address-cell translation carefully.
 6. Only after these facts are established should a platform-specific
