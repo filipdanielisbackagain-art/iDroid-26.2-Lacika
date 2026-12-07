@@ -132,3 +132,26 @@ documentation or carefully controlled runtime testing.
   printed DTS tuple is a CPU physical address without decoding its bus.
 - No XNU boot support, board support package, interrupt driver, timer driver,
   or working hardware initialization is claimed here.
+
+## CPU cluster map
+
+The main device tree's `cpu-map` groups the eight CPU phandles into two
+clusters:
+
+- `cluster0`: six cores, referencing CPU phandles `0x11` through `0x16`.
+- `cluster1`: two cores, referencing CPU phandles `0x17` and `0x18`.
+
+This agrees with the CPU-node capacity split above: CPU0–CPU5 have
+`capacity-dmips-mhz = <0x400>`, while CPU6–CPU7 have
+`<0x6cc>`. The map establishes the six-plus-two grouping, but does not by
+itself identify the exact ARM core models.
+
+### Frequency-table caution
+
+The nearby `operating-points-v2` tables shown in the inspected excerpt are
+referenced by Qualcomm CPU-to-LLCC and CPU-to-DDR bandwidth devices
+(`qcom,cpu-cpu-llcc-bw` and `qcom,cpu-llcc-ddr-bw`). Their `opp-hz`
+values are bandwidth/interconnect operating points, not proof of CPU core
+frequencies. CPU frequency limits and OPP tables must be located through
+the CPU nodes' own `operating-points-v2` references and their referenced
+tables before recording CPU clock speeds.
