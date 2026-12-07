@@ -25,9 +25,15 @@ static size_t fixture(uint8_t b[160]) {
  w32(b+24U,16U);w32(b+28U,0U);w32(b+32U,11U);w32(b+36U,(uint32_t)z);
  return 131U;
 }
-static int begin(void *v,const char *n,unsigned int d) {
- struct counts *c=v;if(d==0U)assert(n[0]=='\0');
- if(d==1U)assert(strcmp(n,"cpu@0")==0);++c->begin;return 0;
+static int begin(void *v, const char *n, unsigned int d)
+{
+ struct counts *c = v;
+ if (d == 0U)
+  assert(n[0] == '\0');
+ if (d == 1U)
+  assert(strcmp(n, "cpu@0") == 0);
+ ++c->begin;
+ return 0;
 }
 static int property(void *v,const char *node,const char *n,const void *val,uint32_t len,unsigned int d) {
  struct counts *c=v;assert(d==0U && node[0]=='\0');
