@@ -34,29 +34,51 @@ Hardware details must be verified against the exact device variant and firmware 
 
 ```text
 .
-├── bootloader/       # Boot protocol and loader research
-├── configs/          # Project and target configuration
-├── darwin/           # Darwin integration notes and experiments
-├── devices/hanoip/   # Moto G60 platform documentation
-├── docs/             # Architecture, plans, and test records
-├── drivers/           # Driver research and implementation
-├── scripts/           # Reproducible development helpers
-├── soc/sm7150/        # Qualcomm platform research
-├── tools/             # Host-side development tools
-├── uefi/              # UEFI research and integration
-├── userland/          # Darwin user-space research
-└── xnu/               # XNU source integration and porting notes
+├── bootloader/
+├── configs/
+├── darwin/
+├── devices/hanoip/
+├── docs/
+│   ├── arm64-development-environment.md
+│   ├── boot-chain.md
+│   ├── research-plan.md
+│   ├── third-party-licenses.md
+│   └── xnu-integration.md
+├── drivers/
+├── scripts/
+│   ├── check-arm64-env.sh
+│   ├── fetch-xnu.sh
+│   └── setup-termux.sh
+├── soc/sm7150/
+├── tools/
+├── uefi/
+├── userland/
+└── xnu/
 ```
+
+## Getting started
+
+For a Termux source-research environment:
+
+```sh
+bash scripts/setup-termux.sh
+bash scripts/check-arm64-env.sh
+bash scripts/fetch-xnu.sh
+```
+
+**Important:** Termux on Android is useful for source inspection and host-side tooling, but it is not a documented upstream XNU build host. Apple's upstream build process requires the appropriate Apple SDK and build dependencies; consult [ARM64 development environment](docs/arm64-development-environment.md) and [XNU integration](docs/xnu-integration.md).
 
 ## Development status
 
-**Current stage: project scaffolding and feasibility research.**
+**Current stage: ARM64 environment setup and upstream XNU integration research.**
 
 No successful XNU boot, Darwin user-space boot, Moto G60 hardware support, or iOS 26.2 compatibility is claimed. Each capability will be marked supported only after reproducible tests and evidence are documented.
 
 See:
 - [Research plan](docs/research-plan.md)
 - [Boot-chain overview](docs/boot-chain.md)
+- [ARM64 development environment](docs/arm64-development-environment.md)
+- [XNU source integration](docs/xnu-integration.md)
 - [Moto G60 target notes](devices/hanoip/README.md)
 - [Qualcomm SM7150 notes](soc/sm7150/README.md)
 
