@@ -1,0 +1,76 @@
+# Build output
+/build/
+/out/
+/dist/
+/artifacts/
+*.o
+*.a
+*.so
+*.dylib
+*.elf
+*.map
+*.bin
+*.img
+*.dtb
+*.dtbo
+*.ko
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+
+# Build systems
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+.ninja_deps
+.ninja_log
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Large or proprietary inputs: keep out of Git
+*.ipsw
+*.dmg
+*.iso
+*.zip
+*.7z
+firmware/
+proprietary/
+vendor_blobs/
+private_keys/
+secrets/
