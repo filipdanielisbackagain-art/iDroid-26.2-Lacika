@@ -2,7 +2,14 @@
 
 This directory tracks hardware-driver requirements and implementation status.
 
-Potential areas:
+## IOKit compatibility layer
+
+The project-owned IOKit compatibility research lives in [iokit/](iokit/README.md). It is intended to provide only the interfaces required by this project's own drivers; it is not a copy of Apple's complete IOKit framework.
+
+See [the IOKit architecture plan](../docs/iokit-architecture.md) for the proposed separation between upstream XNU, compatibility code, and Moto G60-specific drivers.
+
+## Potential driver areas
+
 - Display and framebuffer
 - Touchscreen
 - Storage
