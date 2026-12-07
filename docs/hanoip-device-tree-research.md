@@ -20,7 +20,7 @@ that XNU supports this board or that any component is ready for XNU.
 | Item | Device-tree evidence | Status |
 |---|---|---|
 | Root platform identity | `model = "Qualcomm Technologies, Inc. SDMMAGPIE SoC"` and `compatible = "qcom,sdmmagpie"` | Confirmed |
-| CPU nodes | Eight nodes with `device_type = "cpu"` | Confirmed |
+| CPU nodes | Eight nodes with `device_type = "cpu"` | Confirmed |\n| CPU topology capacity | CPU0–CPU5 report `capacity-dmips-mhz = <0x400>`; CPU6–CPU7 report `<0x6cc>` | Confirmed capacity values; cluster interpretation is an inference |
 | CPU ISA declaration | CPU nodes use `compatible = "arm,armv8"` | Confirmed |
 | CPU startup method | CPU nodes specify `enable-method = "psci"` | Confirmed |
 | PSCI firmware interface | `compatible = "arm,psci-1.0"`, `method = "smc"` | Confirmed declaration |
@@ -34,6 +34,29 @@ The device-tree root's `qcom,sdmmagpie` identity should be preserved as
 reported. Do not silently substitute a Snapdragon marketing name or infer a
 different Qualcomm platform ID without corroborating Motorola/Qualcomm
 documentation.
+
+## CPU topology observations
+
+The eight CPU nodes use the following MPIDR-style `reg` values and capacity
+properties in the main tree:
+
+| CPU node | `reg` value | `capacity-dmips-mhz` |
+|---|---:|---:|
+| CPU0 | `0x000` | `0x400` (1024) |
+| CPU1 | `0x100` | `0x400` (1024) |
+| CPU2 | `0x200` | `0x400` (1024) |
+| CPU3 | `0x300` | `0x400` (1024) |
+| CPU4 | `0x400` | `0x400` (1024) |
+| CPU5 | `0x500` | `0x400` (1024) |
+| CPU6 | `0x600` | `0x6cc` (1740) |
+| CPU7 | `0x700` | `0x6cc` (1740) |
+
+All eight nodes specify `enable-method = "psci"`. The different capacity
+values indicate two performance-capacity groups: six lower-capacity CPUs and
+two higher-capacity CPUs. This is consistent with a heterogeneous 6+2 CPU
+configuration, but these properties alone do not prove the exact Cortex core
+models or their clock frequencies. Confirm those separately from compatible
+CPU implementation data and clock/operating-point descriptions.
 
 ## Memory-node caveat and reserved memory
 
