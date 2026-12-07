@@ -1,0 +1,8 @@
+# iDroid common research configuration template.
+# This is a documented starting template, not yet consumed by a build system.
+
+IDROID_ARCH=arm64
+IDROID_BUILD_MODE=research
+IDROID_TARGET=qemu
+IDROID_ENABLE_HANOIP=0
+IDROID_ENABLE_EXPERIMENTAL_DRIVERS=0
