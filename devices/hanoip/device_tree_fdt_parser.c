@@ -11,7 +11,10 @@ static uint32_t be32(const uint8_t *p) {
 static uint64_t be64(const uint8_t *p) { return ((uint64_t)be32(p)<<32)|be32(p+4); }
 static int fits(size_t o,size_t n,size_t t) { return o<=t && n<=t-o; }
 static int align4(size_t n,size_t *o) {
- if(n>SIZE_MAX-3U) return 0; *o=(n+3U)&~(size_t)3U; return 1;
+ if (n > SIZE_MAX - 3U)
+  return 0;
+ *o = (n + 3U) & ~(size_t)3U;
+ return 1;
 }
 static int nul_end(const uint8_t *p,size_t n,size_t start,size_t *end) {
  size_t i; if(start>=n) return 0;
@@ -72,7 +75,9 @@ hanoip_fdt_parse(const void *blob,size_t blob_size,
    name=stack[depth-1U].name; --depth;
    if(cb && cb->end_node && cb->end_node(ctx,name,depth)!=0)
     return HANOIP_FDT_PARSE_ERR_CALLBACK;
-   if(depth==0U) closed=1; continue;
+   if (depth == 0U)
+    closed = 1;
+   continue;
   }
   if(tok==FDT_PROP) {
    uint32_t len,no; size_t vs,ve,pad,ne; const char *pn,*nn;
