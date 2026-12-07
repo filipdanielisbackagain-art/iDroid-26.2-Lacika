@@ -54,8 +54,8 @@ hanoip_fdt_read_header(const void *blob,
     if (total < HANOIP_FDT_HEADER_SIZE || (size_t)total > blob_size)
         return HANOIP_FDT_ERR_BAD_TOTAL_SIZE;
 
-    /* Version 17 is current; version 16 is the oldest supported layout. */
-    if (version < 16U || last_compat > version || last_compat > 17U)
+    /* This first implementation requires the 40-byte version-17 header. */
+    if (version < 17U || last_compat > version || last_compat > 17U)
         return HANOIP_FDT_ERR_BAD_VERSION;
 
     if (!range_fits(struct_off, struct_size, total) ||
