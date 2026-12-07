@@ -3,6 +3,9 @@
 ## Stage 0 — Repository and feasibility
 
 - [x] Establish project identity and initial documentation.
+- [x] Document the ARM64 development-host requirements and Termux research setup.
+- [x] Add environment-check and upstream XNU fetch scripts.
+- [ ] Run the environment check on the actual development host.
 - [ ] Record exact Moto G60 variant, bootloader state, firmware build, and partition layout.
 - [ ] Inventory available host-side build tools.
 - [ ] Create a source and license inventory.
@@ -17,7 +20,9 @@
 
 ## Stage 2 — XNU feasibility
 
-- [ ] Select and pin an upstream XNU revision.
+- [x] Document upstream XNU provenance and integration workflow.
+- [ ] Fetch XNU on the development host and record the full upstream commit SHA.
+- [ ] Read the license and build instructions at that exact revision.
 - [ ] Review supported architectures and required platform abstractions.
 - [ ] Identify missing platform-specific code for SM7150.
 - [ ] Build upstream components on a supported host configuration where possible.
