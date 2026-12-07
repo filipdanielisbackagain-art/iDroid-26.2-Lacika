@@ -1,0 +1,75 @@
+# Hanoip Device-Tree Research
+
+## Scope and provenance
+
+This note records observations from the stock Motorola firmware for the
+Motorola Moto G60 (XT2135-2), build
+`S2RIS32.32-20-9-9-2-3`. The user extracted the vendor boot image and DTBO
+image locally and decoded the main device tree with `dtc`.
+
+The original DTB and decompiled DTS are research inputs kept outside this
+repository. Do not commit proprietary firmware images, extracted DTBs, or
+decompiled vendor DTS files unless their redistribution terms have been
+checked and permission is clear.
+
+These observations describe the firmware device tree. They do not establish
+that XNU supports this board or that any component is ready for XNU.
+
+## Confirmed observations
+
+| Item | Device-tree evidence | Status |
+|---|---|---|
+| Root platform identity | `model = "Qualcomm Technologies, Inc. SDMMAGPIE SoC"` and `compatible = "qcom,sdmmagpie"` | Confirmed |
+| CPU nodes | Eight nodes with `device_type = "cpu"` | Confirmed |
+| CPU ISA declaration | CPU nodes use `compatible = "arm,armv8"` | Confirmed |
+| CPU startup method | CPU nodes specify `enable-method = "psci"` | Confirmed |
+| Interrupt controller | A node declares `compatible = "arm,gic-v3"` | Confirmed |
+| Qualcomm power-domain controller | A node declares `compatible = "qcom,pdc-sdmmagpie"` | Confirmed |
+| Generic timer | `compatible = "arm,armv8-timer"` | Confirmed |
+| Timer clock-frequency property | `0x0124f800` = 19,200,000 Hz | Confirmed |
+| Kernel command line in `/chosen` | `rcupdate.rcu_expedited=1 rcu_nocbs=0-7` | Confirmed |
+
+The device-tree root's `qcom,sdmmagpie` identity should be preserved as
+reported. Do not silently substitute a Snapdragon marketing name or infer a
+different Qualcomm platform ID without corroborating Motorola/Qualcomm
+documentation.
+
+## Memory-node caveat
+
+The decompiled main tree contains a `memory` node whose `reg` property is
+`<0x00 0x00 0x00 0x00>`. This is not a valid usable RAM range and must not be
+interpreted as the phone having no RAM. The memory description may be
+populated or modified by the boot chain, supplied through another firmware
+mechanism, or represented in a different tree/overlay. The effective physical
+memory map remains **unknown** until the boot-time handoff and relevant
+reserved-memory information are traced.
+
+Properties such as `memory-region` on Qualcomm peripheral nodes refer to
+reserved regions and are not, by themselves, a complete physical RAM map.
+
+## Implications for platform bring-up research
+
+1. Preserve and parse the original FDT without rewriting it.
+2. Inspect all three DTBO overlays and determine which overlays are selected
+   for this exact device/firmware configuration.
+3. Trace the bootloader's final device-tree fixups, especially memory,
+   reserved-memory, chosen, and firmware handoff data.
+4. Record the PSCI node's compatible string and method details, then research
+   the actual firmware interface before considering CPU bring-up.
+5. Document GICv3 distributor/redistributor regions, interrupt routing,
+   timer PPI assignments, and address-cell translation carefully.
+6. Only after these facts are established should a platform-specific
+   initialization design be proposed.
+
+## Important limitations
+
+- These findings are offline observations from stock firmware, not runtime
+  measurements.
+- The decompiled DTS emitted warnings from `dtc`; those warnings do not mean
+  the DTB extraction failed. Preserve the original binary as the authoritative
+  input and investigate each warning before changing anything.
+- GIC register addresses and other `reg` tuples must be interpreted using
+  the parent bus's address/size-cell rules and ranges. Do not assume that a
+  printed DTS tuple is a CPU physical address without decoding its bus.
+- No XNU boot support, board support package, interrupt driver, timer driver,
+  or working hardware initialization is claimed here.
