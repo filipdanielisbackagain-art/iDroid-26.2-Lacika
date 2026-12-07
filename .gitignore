@@ -3,6 +3,7 @@
 /out/
 /dist/
 /artifacts/
+/third_party/xnu/
 *.o
 *.a
 *.so
