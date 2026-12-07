@@ -47,7 +47,7 @@ repeat nProperties times:
     char name[32]
     u32 value_length
     byte value[value_length]
-    zero/padding bytes to 4-byte alignment
+    padding bytes to 4-byte alignment
 repeat nChildren times:
     serialized child node
 ```
@@ -69,8 +69,15 @@ node sequence and the `nChildren` counts.
 
 The FDT node name and FDT property name therefore cannot simply be copied as
 arbitrary-length strings. A converter must validate lengths, NUL termination,
-and the fixed-size Apple name limit. It must also ensure each node contains the
-properties XNU and the selected platform code actually expect.
+and the fixed-size Apple name limit. The XNU header also defines a maximum
+node-entry name length of 63 characters plus NUL. XNU locates entries by their
+Apple `name` property, so a converter must emit that property consistently.
+
+The serialized header fields are read directly as native `uint32_t` values by
+XNU; there is no FDT-style big-endian decoding in `device_tree.c`. For the
+little-endian ARM64 environment targeted here, the generated Apple tree must
+use the byte order expected by that XNU build. This must be confirmed against
+the actual target build and a known-good Apple-format tree before conversion.
 
 ## Boot handoff
 
@@ -90,6 +97,27 @@ The ARM64 `boot_args` definition in this revision also contains memory
 base/size fields, video information, machine type, command line, boot flags,
 and actual memory size. This is an Apple-specific kernel handoff structure,
 not the Android/Linux boot protocol used by the Moto G60 firmware.
+
+## Platform Expert expectations observed in XNU
+
+The selected revision's `pexpert/arm/pe_identify_machine.c` demonstrates why
+binary conversion alone is insufficient. Its generic ARM code searches for
+Apple-style entries/properties including:
+
+- `/cpus`, with child CPU entries whose `state` property is `running`;
+- `timebase-frequency`, `bus-frequency`, `memory-frequency`,
+  `peripheral-frequency`, `fixed-frequency`, and `clock-frequency` on CPU
+  entries when available;
+- an `arm-io` entry with `device_type` and `ranges` properties;
+- an interrupt-controller entry marked with `interrupt-controller = "master"`;
+- a timer entry marked with `device_type = "timer"`.
+
+The Moto G60 FDT currently shows standard Linux bindings such as
+`compatible = "arm,gic-v3"` and `compatible = "arm,armv8-timer"`. Those
+are not automatically equivalent to the Apple PE properties above. We must
+trace the selected XNU configuration and provide explicit, evidence-based
+platform data rather than blindly renaming nodes or fabricating property
+values.
 
 A future bootloader would need to construct the exact boot arguments expected
 by the selected XNU build and provide a valid Apple-format tree at the address
